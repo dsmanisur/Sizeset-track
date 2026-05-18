@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sample Tracker Pro | Final</title>
+  <style>
+    :root {
+      --primary: #4361ee; --secondary: #3f37c9; --success: #06d6a0;
+      --danger: #ef233c; --warning: #ff9f1c; --bg: #f8f9fa;
+      --card-bg: #ffffff; --text: #2b2d42; --border: #e9ecef;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { margin: 0; padding: 10px; background: var(--bg); color: var(--text); font-size: 14px; }
+    .container { max-width: 1280px; margin: 0 auto; }
+    
+    .header {
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+      color: white; padding: 15px 20px; border-radius: 12px; margin-bottom: 15px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2); display: flex; justify-content: space-between; align-items: center;
+    }
+    .header h2 { margin: 0; font-size: 22px; font-weight: 700; }
+    .header small { opacity: 0.9; font-size: 12px; }
+
+    .controls {
+      background: var(--card-bg); padding: 12px; border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 15px;
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    }
+    .ctrl-group { display: flex; align-items: center; gap: 5px; }
+    .ctrl-group label { font-size: 12px; font-weight: 600; color: #6c757d; margin-right: 4px; }
+    select, input { padding: 8px 10px; border: 1px solid #ced4da; border-radius: 6px; font-size: 13px; }
+    select:focus, input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2); }
+    
+    .btn {
+      padding: 8px 14px; border: none; border-radius: 6px; cursor: pointer;
+      color: white; font-weight: 600; font-size: 12px; transition: 0.2s;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-primary { background: linear-gradient(45deg, var(--primary), var(--secondary)); }
+    .btn-success { background: linear-gradient(45deg, #06d6a0, #118ab2); }
+    .btn-warning { background: linear-gradient(45deg, #ff9f1c, #ffbf69); color: #333; }
+    .btn-danger { background: linear-gradient(45deg, var(--danger), #d90429); }
+    .btn-icon { background: none; border: none; cursor: pointer; font-size: 16px; padding: 4px; transition: 0.2s; }
+    .btn-icon:hover { transform: scale(1.15); }
+
+    .form-card {
+      background: var(--card-bg); padding: 15px; border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 15px; border-left: 5px solid var(--primary);    }
+    .form-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .input-wrap { display: flex; flex-direction: column; }
+    .input-wrap label { font-size: 11px; font-weight: 700; color: #8d99ae; margin-bottom: 3px; text-transform: uppercase; }
+    .input-wrap input { width: 100%; }
+    .form-actions { margin-top: 10px; text-align: right; }
+
+    /* Scrollable Table */
+    .table-container {
+      max-height: 65vh; overflow-y: auto; overflow-x: auto;
+      background: var(--card-bg); border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    table { width: 100%; border-collapse: collapse; min-width: 1000px; }
+    th {
+      background: #e9ecef; position: sticky; top: 0; z-index: 10;
+      font-weight: 700; font-size: 12px; color: #495057; text-transform: uppercase;
+      padding: 10px 6px; border-bottom: 2px solid #dee2e6;
+    }
+    td { padding: 8px 6px; border-bottom: 1px solid #f1f3f5; font-size: 12px; text-align: center; }
+    tr:hover { background: #f8f9fa; }
+    tr:nth-child(even) { background: #fcfcfc; }
+
+    /* Floating Nav */
+    .scroll-nav {
+      position: fixed; bottom: 20px; right: 20px;
+      display: flex; flex-direction: column; gap: 8px; z-index: 50;
+    }
+    .scroll-nav button {
+      width: 42px; height: 42px; border-radius: 50%; border: none;
+      background: var(--primary); color: white; font-size: 18px;
+      cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.25); transition: 0.2s;
+    }
+    .scroll-nav button:hover { transform: scale(1.1); background: var(--secondary); }
+
+    /* Modals */
+    .modal {
+      display: none; position: fixed; z-index: 100; left: 0; top: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); align-items: center; justify-content: center;
+    }
+    .modal-content {
+      background: white; padding: 20px; width: 95%; max-width: 600px;
+      border-radius: 12px; position: relative; max-height: 90vh; overflow-y: auto;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    .close-modal { position: absolute; right: 15px; top: 10px; font-size: 24px; cursor: pointer; color: #adb5bd; }
+    
+    .img-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 8px; margin: 10px 0; }
+    .img-box { position: relative; border: 1px solid #dee2e6; border-radius: 8px; overflow: hidden; background: #f8f9fa; }
+    .img-box img { width: 100%; height: 80px; object-fit: cover; display: block; cursor: zoom-in; }
+    .img-actions { position: absolute; top: 3px; right: 3px; display: flex; gap: 2px; }    .img-btn { background: rgba(0,0,0,0.7); color: white; border: none; width: 20px; height: 20px; font-size: 10px; cursor: pointer; border-radius: 4px; display: flex; align-items: center; justify-content: center; }
+
+    .lightbox { display: none; position: fixed; z-index: 200; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); align-items: center; justify-content: center; flex-direction: column; }
+    .lightbox img { max-width: 90%; max-height: 80%; transition: transform 0.2s ease; cursor: zoom-in; }
+    .lb-controls { margin-top: 15px; display: flex; gap: 10px; }
+    .lb-btn { background: rgba(255,255,255,0.1); color: white; border: 1px solid white; padding: 8px 16px; border-radius: 20px; cursor: pointer; }
+
+    @media (max-width: 800px) {
+      .form-grid { grid-template-columns: repeat(2, 1fr); }
+      .controls { flex-direction: column; align-items: stretch; }
+      .header { flex-direction: column; text-align: center; gap: 5px; }
+    }
+    @media print {
+      .no-print, .form-card, .controls, .modal, .lightbox, .btn-icon, .scroll-nav { display: none !important; }
+      body { background: white; padding: 0; }
+      .container { max-width: 100%; }
+      .header { background: white; color: black; box-shadow: none; padding: 5px; border-bottom: 2px solid black; }
+      .table-container { max-height: none !important; overflow: visible !important; box-shadow: none; }
+      table { width: 100%; border: 1px solid black; }
+      th, td { border: 1px solid black; padding: 4px; }
+      /* Hide empty rows if any */
+      tr:empty { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <div>
+      <h2>International Trading Services Ltd.</h2>
+      <small>Pilot / Size-Set Making Status Tracker</small>
+    </div>
+    <div style="text-align:right; font-size:12px;"><span id="currentDate"></span></div>
+  </div>
+
+  <div class="controls no-print">
+    <div class="ctrl-group">
+      <label>Year:</label><select id="filterYear" onchange="applyFilters()"></select>
+      <label>Month:</label>
+      <select id="filterMonth" onchange="applyFilters()">
+        <option value="all">All</option>
+        <option value="0">Jan</option><option value="1">Feb</option><option value="2">Mar</option>
+        <option value="3">Apr</option><option value="4">May</option><option value="5">Jun</option>
+        <option value="6">Jul</option><option value="7">Aug</option><option value="8">Sep</option>
+        <option value="9">Oct</option><option value="10">Nov</option><option value="11">Dec</option>
+      </select>
+    </div>
+    <div class="ctrl-group" style="flex:1; min-width: 200px;">
+      <input type="text" id="searchBox" placeholder="Search Style, Buyer, Item..." oninput="applyFilters()" style="flex:1;">    </div>
+    <div class="ctrl-group">
+      <button class="btn btn-success" onclick="exportCSV()">Excel</button>
+      <button class="btn btn-primary" onclick="window.print()">Print</button>
+      <button class="btn btn-warning" onclick="backupData()">Backup</button>
+      <button class="btn btn-danger" onclick="document.getElementById('importFile').click()">Restore</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="restoreData(this)">
+    </div>
+  </div>
+
+  <div class="form-card no-print">
+    <form id="entryForm" onsubmit="saveEntry(event)">
+      <div class="form-grid">
+        <div class="input-wrap"><label>Buyer</label><input type="text" id="f_buyer" list="dl_buyer"></div>
+        <div class="input-wrap"><label>Style</label><input type="text" id="f_style" list="dl_style"></div>
+        <div class="input-wrap"><label>Item</label><input type="text" id="f_item" list="dl_item"></div>
+        <div class="input-wrap"><label>Color</label><input type="text" id="f_color" list="dl_color"></div>
+        <div class="input-wrap"><label>Sam/Type</label><input type="text" id="f_samtype" list="dl_samtype"></div>
+        <div class="input-wrap"><label>Qty</label><input type="number" id="f_qty"></div>
+        <div class="input-wrap"><label>Floor</label><input type="text" id="f_floor" list="dl_floor"></div>
+        <div class="input-wrap"><label>PTN</label><input type="text" id="f_ptn"></div>
+        <div class="input-wrap"><label>Region</label><input type="text" id="f_region" list="dl_region"></div>
+        <div class="input-wrap"><label>Season</label><input type="text" id="f_season" list="dl_season"></div>
+        <div class="input-wrap"><label>Input Date</label><input type="date" id="f_input"></div>
+        <div class="input-wrap"><label>Output Date</label><input type="date" id="f_output"></div>
+        <div class="input-wrap" style="grid-column: span 2;"><label>Remark</label><input type="text" id="f_remark" list="dl_remark"></div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Save Entry</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="table-container" id="tableScrollBox">
+    <table>
+      <thead>
+        <tr>
+          <th>SL</th><th>Buyer</th><th>Style</th><th>Item</th><th>Color</th>
+          <th>Sam/Type</th><th>Qty</th><th>Floor</th><th>PTN</th><th>Region</th>
+          <th>Season</th><th>Input</th><th>Output</th><th>Remark</th><th class="no-print">Act</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="scroll-nav no-print">
+  <button onclick="scrollToTop()" title="Go to Top">⬆️</button>
+  <button onclick="scrollToBottom()" title="Go to Bottom">⬇️</button></div>
+
+<div id="editModal" class="modal">
+  <div class="modal-content">
+    <span class="close-modal" onclick="closeModal('editModal')">&times;</span>
+    <h3 style="margin:0 0 15px 0; color:var(--primary);">Edit Entry</h3>
+    <input type="hidden" id="edit_id">
+    <div class="form-grid" style="grid-template-columns: repeat(2, 1fr);">
+      <div class="input-wrap"><label>Buyer</label><input type="text" id="e_buyer"></div>
+      <div class="input-wrap"><label>Style</label><input type="text" id="e_style"></div>
+      <div class="input-wrap"><label>Item</label><input type="text" id="e_item"></div>
+      <div class="input-wrap"><label>Color</label><input type="text" id="e_color"></div>
+      <div class="input-wrap"><label>Sam/Type</label><input type="text" id="e_samtype"></div>
+      <div class="input-wrap"><label>Qty</label><input type="number" id="e_qty"></div>
+      <div class="input-wrap"><label>Floor</label><input type="text" id="e_floor"></div>
+      <div class="input-wrap"><label>PTN</label><input type="text" id="e_ptn"></div>
+      <div class="input-wrap"><label>Region</label><input type="text" id="e_region"></div>
+      <div class="input-wrap"><label>Season</label><input type="text" id="e_season"></div>
+      <div class="input-wrap"><label>Input Date</label><input type="date" id="e_input"></div>
+      <div class="input-wrap"><label>Output Date</label><input type="date" id="e_output"></div>
+      <div class="input-wrap" style="grid-column: span 2;"><label>Remark</label><input type="text" id="e_remark"></div>
+    </div>
+    <div style="margin-top:15px; text-align:right;">
+      <button class="btn btn-primary" onclick="saveEdit()">Update</button>
+    </div>
+  </div>
+</div>
+
+<div id="detailsModal" class="modal">
+  <div class="modal-content">
+    <span class="close-modal" onclick="closeModal('detailsModal')">&times;</span>
+    <h3 style="margin:0 0 10px 0; color:var(--primary);">Note & Images</h3>
+    <input type="hidden" id="det_id">
+    <label style="font-size:12px; font-weight:bold;">Extended Note:</label>
+    <textarea id="det_note" style="width:100%; height:60px; font-size:12px; padding:8px; border:1px solid #ced4da; border-radius:6px; resize:vertical; margin-bottom:10px;"></textarea>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+      <label style="font-size:12px; font-weight:bold;">Images (Max 8):</label>
+      <span style="font-size:11px; color:var(--danger); font-weight:bold;" id="imgCounter">0/8</span>
+    </div>
+    <input type="file" id="det_img_input" accept="image/*" multiple onchange="handleImages(this)" style="font-size:12px; margin-bottom:10px;">
+    <div class="img-grid" id="det_gallery"></div>
+    <button class="btn btn-primary" onclick="saveDetails()" style="margin-top:10px; width:100%;">Save & Close</button>
+  </div>
+</div>
+
+<div id="lightbox" class="lightbox" onclick="closeLightbox()">
+  <img id="lb_img" src="" onclick="event.stopPropagation()">
+  <div class="lb-controls" onclick="event.stopPropagation()">
+    <button class="lb-btn" onclick="zoomLB(0.3)">+ Zoom In</button>
+    <button class="lb-btn" onclick="zoomLB(-0.3)">- Zoom Out</button>    <button class="lb-btn" onclick="resetLB()">Reset</button>
+    <button class="lb-btn" onclick="closeLightbox()">Close</button>
+  </div>
+</div>
+
+<!-- Datalists will be populated by JS -->
+<datalist id="dl_buyer"></datalist>
+<datalist id="dl_style"></datalist>
+<datalist id="dl_item"></datalist>
+<datalist id="dl_color"></datalist>
+<datalist id="dl_samtype"></datalist>
+<datalist id="dl_floor"></datalist>
+<datalist id="dl_region"></datalist>
+<datalist id="dl_season"></datalist>
+<datalist id="dl_remark"></datalist>
+
+<script>
+  // Default Suggestion Lists
+  const defaults = {
+    buyer: ['AEO', 'Walmart', 'Pepe Jeans', "Land's End", 'Avyan'],
+    item: ['S.Pant', 'L.Pant', 'C.Pant', 'Pajama', 'Jacket', 'Shirt', 'Blazer', 'Skirt', 'Overall', 'Hoody'],
+    season: ['BTS', 'SS', 'Hol', 'Fall'],
+    samtype: ['1st S.Set', '2nd S.Set', '3rd S.Set', 'Pilot-Run', 'Air', 'Shade Band', 'Lab Test', 'Dev Sample', 'Buyer Sample', 'Bulk Production', 'Finishing'],
+    floor: ['5th East', '5th West', '4th East', '4th West', '8th', 'Hostel Building', 'Starlink'],
+    region: ['WEB', 'US', 'Mexico', 'India']
+  };
+
+  let data = JSON.parse(localStorage.getItem('sampleTrackerData')) || [];
+  let lbScale = 1;
+
+  // Format Date: YYYY-MM-DD -> DD-MM-YYYY
+  function formatDate(dateStr) {
+    if (!dateStr) return '-';
+    const parts = dateStr.split('-');
+    return parts.length === 3 ? `${parts[2]}-${parts[1]}-${parts[0]}` : dateStr;
+  }
+
+  // Populate Datalists (Merge Defaults + LocalStorage)
+  function updateDatalists() {
+    const keys = Object.keys(defaults);
+    keys.forEach(key => {
+      const existing = [...new Set(data.map(d => d[key]).filter(Boolean))];
+      const merged = [...new Set([...defaults[key], ...existing])];
+      document.getElementById('dl_' + key).innerHTML = merged.map(v => `<option value="${v}">`).join('');
+    });
+    // For fields without defaults, just use existing data
+    ['style', 'color', 'remark'].forEach(key => {
+      const vals = [...new Set(data.map(d => d[key]).filter(Boolean))];
+      document.getElementById('dl_' + key).innerHTML = vals.map(v => `<option value="${v}">`).join('');
+    });  }
+
+  function scrollToTop() { document.getElementById('tableScrollBox').scrollTop = 0; }
+  function scrollToBottom() { const el = document.getElementById('tableScrollBox'); el.scrollTop = el.scrollHeight; }
+
+  // Filters & Render
+  function applyFilters() {
+    const year = document.getElementById('filterYear').value;
+    const month = document.getElementById('filterMonth').value;
+    const search = document.getElementById('searchBox').value.toLowerCase().trim();
+
+    const filtered = data.filter(d => {
+      if (!d.input) return false;
+      const dDate = new Date(d.input);
+      const matchY = year === 'all' || dDate.getFullYear() == year;
+      const matchM = month === 'all' || dDate.getMonth() == month;
+      const matchS = !search || (
+        (d.style && d.style.toLowerCase().includes(search)) ||
+        (d.buyer && d.buyer.toLowerCase().includes(search)) ||
+        (d.item && d.item.toLowerCase().includes(search)) ||
+        (d.samtype && d.samtype.toLowerCase().includes(search))
+      );
+      return matchY && matchM && matchS;
+    });
+
+    // Sort Newest First
+    filtered.sort((a, b) => new Date(b.input) - new Date(a.input));
+
+    const tbody = document.getElementById('tableBody');
+    tbody.innerHTML = '';
+    filtered.forEach((d, i) => {
+      tbody.innerHTML += `
+        <tr>
+          <td>${i+1}</td><td>${d.buyer||'-'}</td><td>${d.style||'-'}</td><td>${d.item||'-'}</td><td>${d.color||'-'}</td>
+          <td>${d.samtype||'-'}</td><td>${d.qty||'-'}</td><td>${d.floor||'-'}</td><td>${d.ptn||'-'}</td><td>${d.region||'-'}</td>
+          <td>${d.season||'-'}</td><td>${formatDate(d.input)}</td><td>${formatDate(d.output)}</td><td>${d.remark||'-'}</td>
+          <td class="no-print">
+            <button class="btn-icon" onclick="openEdit('${d.id}')">✏️</button>
+            <button class="btn-icon" onclick="openDetails('${d.id}')">📷</button>
+            <button class="btn-icon" onclick="delEntry('${d.id}')" style="color:var(--danger);">🗑️</button>
+          </td>
+        </tr>
+      `;
+    });
+  }
+
+  function updateYearFilter() {
+    const sel = document.getElementById('filterYear');
+    const years = [...new Set(data.map(d => d.input ? new Date(d.input).getFullYear() : null).filter(Boolean))];
+    years.sort((a,b) => b-a);    sel.innerHTML = '<option value="all">All</option>' + years.map(y => `<option value="${y}">${y}</option>`).join('');
+    if(!sel.value && years.length) sel.value = years[0];
+  }
+
+  function saveEntry(e) {
+    e.preventDefault();
+    const entry = {
+      id: Date.now().toString(36) + Math.random().toString(36).substr(2),
+      buyer: document.getElementById('f_buyer').value.trim(),
+      style: document.getElementById('f_style').value.trim(),
+      item: document.getElementById('f_item').value.trim(),
+      color: document.getElementById('f_color').value.trim(),
+      samtype: document.getElementById('f_samtype').value.trim(),
+      qty: document.getElementById('f_qty').value.trim(),
+      floor: document.getElementById('f_floor').value.trim(),
+      ptn: document.getElementById('f_ptn').value.trim(),
+      region: document.getElementById('f_region').value.trim(),
+      season: document.getElementById('f_season').value.trim(),
+      input: document.getElementById('f_input').value,
+      output: document.getElementById('f_output').value,
+      remark: document.getElementById('f_remark').value.trim(),
+      note: '', images: []
+    };
+    data.push(entry);
+    saveAll();
+    e.target.reset();
+    document.getElementById('f_input').valueAsDate = new Date();
+    setTimeout(scrollToTop, 100);
+  }
+
+  function saveAll() {
+    localStorage.setItem('sampleTrackerData', JSON.stringify(data));
+    updateYearFilter();
+    updateDatalists();
+    applyFilters();
+  }
+
+  function delEntry(id) {
+    if(confirm('Delete this entry?')) {
+      data = data.filter(d => d.id !== id);
+      saveAll();
+    }
+  }
+
+  // Edit
+  function openEdit(id) {
+    const d = data.find(x => x.id === id);
+    if(!d) return;
+    document.getElementById('edit_id').value = d.id;
+    ['buyer','style','item','color','samtype','qty','floor','ptn','region','season','input','output','remark'].forEach(k => {      document.getElementById('e_'+k).value = d[k];
+    });
+    document.getElementById('editModal').style.display = 'flex';
+  }
+
+  function saveEdit() {
+    const id = document.getElementById('edit_id').value;
+    const idx = data.findIndex(x => x.id === id);
+    if(idx === -1) return;
+    ['buyer','style','item','color','samtype','qty','floor','ptn','region','season','input','output','remark'].forEach(k => {
+      data[idx][k] = document.getElementById('e_'+k).value.trim();
+    });
+    saveAll();
+    closeModal('editModal');
+  }
+
+  // Details & Images
+  function openDetails(id) {
+    const d = data.find(x => x.id === id);
+    if(!d) return;
+    document.getElementById('det_id').value = d.id;
+    document.getElementById('det_note').value = d.note || '';
+    renderGallery(d.images || [], d.id);
+    document.getElementById('detailsModal').style.display = 'flex';
+  }
+
+  function renderGallery(images, id) {
+    const g = document.getElementById('det_gallery');
+    g.innerHTML = '';
+    document.getElementById('imgCounter').textContent = `${images.length}/8`;
+    document.getElementById('det_img_input').disabled = images.length >= 8;
+    images.forEach((src, i) => {
+      g.innerHTML += `
+        <div class="img-box">
+          <img src="${src}" onclick="showLightbox('${src}')">
+          <div class="img-actions">
+            <button class="img-btn" onclick="downloadImg('${src}', '${id}_${i}')" title="Download">⬇</button>
+            <button class="img-btn" onclick="removeImg('${id}', ${i})" title="Remove">✕</button>
+          </div>
+        </div>
+      `;
+    });
+  }
+
+  function handleImages(input) {
+    const id = document.getElementById('det_id').value;
+    const d = data.find(x => x.id === id);
+    if(!d || !input.files) return;
+    Array.from(input.files).forEach(f => {
+      if(!f.type.startsWith('image/') || d.images.length >= 8) return;      const r = new FileReader();
+      r.onload = e => {
+        d.images.push(e.target.result);
+        renderGallery(d.images, id);
+        saveAll();
+      };
+      r.readAsDataURL(f);
+    });
+    input.value = '';
+  }
+
+  function removeImg(id, idx) {
+    const d = data.find(x => x.id === id);
+    if(d) {
+      d.images.splice(idx, 1);
+      renderGallery(d.images, id);
+      saveAll();
+    }
+  }
+
+  function downloadImg(src, name) {
+    const a = document.createElement('a');
+    a.href = src; a.download = `${name}.png`;
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a);
+  }
+
+  function saveDetails() {
+    const id = document.getElementById('det_id').value;
+    const d = data.find(x => x.id === id);
+    if(d) { d.note = document.getElementById('det_note').value; saveAll(); }
+    closeModal('detailsModal');
+  }
+
+  // Backup & Restore
+  function backupData() {
+    const blob = new Blob([JSON.stringify(data, null, 2)], {type: "application/json"});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `Backup_${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+  }
+
+  function restoreData(input) {
+    const file = input.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const imported = JSON.parse(e.target.result);        if(Array.isArray(imported)) {
+          if(confirm('বর্তমান ডেটা রিপ্লেস হবে। নিশ্চিত?')) {
+            data = imported;
+            saveAll();
+            alert('সফলভাবে রিস্টোর হয়েছে!');
+          }
+        } else alert('ভুল ফরম্যাট!');
+      } catch(err) { alert('ফাইল পড়তে সমস্যা!'); }
+    };
+    reader.readAsText(file);
+    input.value = '';
+  }
+
+  // Lightbox
+  function showLightbox(src) {
+    document.getElementById('lb_img').src = src;
+    document.getElementById('lightbox').style.display = 'flex';
+    lbScale = 1;
+    document.getElementById('lb_img').style.transform = `scale(1)`;
+  }
+  function zoomLB(d) { lbScale = Math.max(0.5, Math.min(5, lbScale + d)); document.getElementById('lb_img').style.transform = `scale(${lbScale})`; }
+  function resetLB() { lbScale = 1; document.getElementById('lb_img').style.transform = `scale(1)`; }
+  function closeLightbox() { document.getElementById('lightbox').style.display = 'none'; }
+  function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+  window.onclick = function(e) { if(e.target.classList.contains('modal')) e.target.style.display = 'none'; }
+
+  // Export CSV (Respects Current Filter)
+  function exportCSV() {
+    let csv = 'SL,Buyer,Style,Item,Color,SamType,Qty,Floor,PTN,Region,Season,Input,Output,Remark\n';
+    document.querySelectorAll('#tableBody tr').forEach(r => {
+      let row = [];
+      r.querySelectorAll('td').forEach((c, i) => { if(i < r.cells.length-1) row.push(`"${c.innerText.replace(/"/g,'""')}"`); });
+      csv += row.join(',') + '\n';
+    });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8;'}));
+    a.download = `Report_${new Date().toISOString().slice(0,10)}.csv`;
+    a.click();
+  }
+
+  // Init
+  window.onload = function() {
+    document.getElementById('currentDate').textContent = new Date().toLocaleDateString('en-GB');
+    document.getElementById('f_input').valueAsDate = new Date();
+    updateDatalists();
+    updateYearFilter();
+    applyFilters();
+  };
+</script>
+</body></html>
